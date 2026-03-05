@@ -1,0 +1,22 @@
+# Binaries
+/flowra
+/flowra.exe
+/dist/
+*.exe
+*.out
+
+# Go
+*.test
+*.prof
+vendor/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
