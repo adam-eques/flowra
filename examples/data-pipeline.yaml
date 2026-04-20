@@ -1,0 +1,35 @@
+name: data-pipeline
+description: >
+  Classic ETL-into-AI shape: a Python node cleans/extracts structured data,
+  then Claude reasons over the cleaned result. Demonstrates the Go engine +
+  Python data layer + LLM integration working together.
+
+vars:
+  raw: "Order #4471 — 3x Widget ($12.50), 1x Gadget ($40). Customer: ACME Corp."
+
+steps:
+  - id: extract
+    type: python
+    config:
+      python: python3
+      file: ./examples/scripts/extract.py
+      input: "{{ .vars.raw }}"
+
+  - id: analyze
+    type: llm
+    config:
+      provider: anthropic
+      model: claude-opus-4-8
+      system: "You are a finance assistant. Be precise and terse."
+      prompt: |
+        Here is a parsed order as JSON:
+
+        {{ .extract.stdout }}
+
+        State the total order value and flag anything unusual in one short paragraph.
+      max_tokens: 400
+
+  - id: report
+    type: print
+    config:
+      message: "🧾 {{ .analyze.text }}"

@@ -1,0 +1,35 @@
+name: enrich-and-notify
+description: >
+  Fetch JSON from an API, have Claude turn it into a one-line human summary,
+  build a notification subject line, and print it. Swap the final `print`
+  step for an `http` POST to Slack/Discord/email to ship it for real.
+
+vars:
+  user_id: "2"
+
+steps:
+  - id: fetch
+    type: http
+    config:
+      method: GET
+      url: "https://jsonplaceholder.typicode.com/users/{{ .vars.user_id }}"
+
+  - id: summarize
+    type: llm
+    config:
+      provider: anthropic
+      model: claude-opus-4-8
+      system: "You summarize JSON records into a single friendly sentence. No preamble."
+      prompt: "Summarize this user record:\n\n{{ .fetch.body }}"
+      max_tokens: 300
+
+  - id: subject
+    type: transform
+    config:
+      template: "[new-signup] {{ .summarize.text }}"
+
+  # Replace with an `http` POST to your webhook to actually deliver it.
+  - id: notify
+    type: print
+    config:
+      message: "📣 {{ .subject.output }}"

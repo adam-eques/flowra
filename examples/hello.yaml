@@ -1,0 +1,20 @@
+name: hello
+description: Smallest possible Flowra workflow — ask Claude one question and print the answer.
+
+vars:
+  topic: "the Go programming language"
+
+steps:
+  - id: ask
+    type: llm
+    config:
+      provider: anthropic        # uses ANTHROPIC_API_KEY
+      model: claude-opus-4-8
+      system: "You are concise. Answer in one sentence."
+      prompt: "Give me one surprising fact about {{ .vars.topic }}."
+      max_tokens: 256
+
+  - id: show
+    type: print
+    config:
+      message: "💡 {{ .ask.text }}"
